@@ -7,9 +7,6 @@ agent that drives a browser, covering exactly that. Run it on a test instance **
 after an upgrade of a module this one depends on (theme, other modules listed in `module.json`), and before a
 release that changes JS, CSS or views.
 
-When the tests pass after a change of the module's UI, the module screenshots may need to be retaken: see
-[When to retake the screenshots](#when-to-retake-the-screenshots).
-
 Duration: about 10 minutes for the full run; about 4 minutes for the **quick run**, which is made of the tests marked `[quick]` and is enough after a core upgrade.
 
 ## Running the tests with Claude Code and Claude in Chrome
@@ -51,23 +48,11 @@ Then:
 5. Repeat steps 2 to 4 until every issue is fixed. After 3 retests with issues still open, stop and ask me
    whether to continue.
 6. At the end, give me the list of the issues found and fixed (with the files changed), the issues left open, and
-   the steps skipped because they need a human. If a fix or a change since the last release changed what the
-   module screenshots show, tell me which ones should be retaken (see docs/SCREENSHOTS.md).
+   the steps skipped because they need a human.
 ```
 
 Some steps still need a human (for example a native browser dialog): the agent asks, or skips them and lists them
 as skipped in the report.
-
-## When to retake the screenshots
-
-The module screenshots (`resources/screen_*.png`, listed in `module.json`) are shown in the marketplace. Retake
-the ones concerned, once the browser tests pass, when:
-
-- the module's UI changed: a new feature, a moved or renamed menu entry, button or field, a new layout;
-- a HumHub core or theme upgrade changed the look of the module's pages;
-- a screenshot no longer matches the current texts or translations.
-
-How to plan, prepare and take them: [SCREENSHOTS.md](SCREENSHOTS.md).
 
 ---
 
