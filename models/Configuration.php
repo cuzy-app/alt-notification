@@ -10,7 +10,7 @@
 namespace humhub\modules\altNotification\models;
 
 use humhub\components\SettingsManager;
-use humhub\modules\notification\components\NotificationManager;
+use humhub\modules\notification\services\NotificationSpaceService;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
@@ -57,7 +57,7 @@ class Configuration extends Model
         return [
             'newContentNotifSpaceGuids'
             => Yii::t('AltNotificationModule.config', 'When a user joins a Space, if it is in this list, it is added to their "{fieldName}" Notification settings.', [
-                'fieldName' => Yii::t('NotificationModule.base', 'By default, receive \'New Content\' Notifications for the following Spaces'),
+                'fieldName' => Yii::t('NotificationModule.base', 'From these Spaces'),
             ]),
             'notifyForAllSpaces' => Yii::t('AltNotificationModule.config', 'By default, all Spaces receive \'New Content\' Notifications.'),
         ];
@@ -114,6 +114,7 @@ class Configuration extends Model
     private function updateAllUsersNotificationSettings(): void
     {
         $selectedSpaceGuids = $this->getNewContentNotifSpaceGuids();
+        $notificationSpaceService = new NotificationSpaceService();
 
         /** @var User[] $users */
         foreach (User::find()->active()->batch(self::USERS_BATCH_SIZE) as $users) {
@@ -132,10 +133,10 @@ class Configuration extends Model
             }
 
             foreach ($users as $user) {
-                if (NotificationManager::isTouchedSettings($user)) {
+                if (NotificationSpaceService::isTouchedSettings($user)) {
                     continue;
                 }
-                Yii::$app->notification->setSpaces(
+                $notificationSpaceService->setSpaces(
                     array_values(array_intersect($selectedSpaceGuids, $spaceGuidsByUserId[$user->id] ?? [])),
                     $user,
                 );

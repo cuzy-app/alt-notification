@@ -11,7 +11,7 @@ namespace tests\codeception\unit\modules\altNotification;
 
 use humhub\modules\altNotification\Events;
 use humhub\modules\altNotification\Module;
-use humhub\modules\notification\components\NotificationManager;
+use humhub\modules\notification\services\NotificationSpaceService;
 use humhub\modules\space\MemberEvent;
 use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
@@ -50,7 +50,7 @@ class ConfigurationTest extends HumHubDbTestCase
         $space4 = Space::findOne(['id' => 4]);
         $user2 = User::findOne(['id' => 3]);
 
-        $this->assertFalse(NotificationManager::isTouchedSettings($user2));
+        $this->assertFalse(NotificationSpaceService::isTouchedSettings($user2));
 
         $configuration->notifyForAllSpaces = false;
         $configuration->newContentNotifSpaceGuids = [$space1->guid, $space4->guid];

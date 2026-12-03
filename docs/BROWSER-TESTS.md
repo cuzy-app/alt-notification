@@ -155,14 +155,25 @@ do not block the tests.
 - Data: note the settings, change the spaces whose new contents notify users (or "Notify Users for all Spaces"), save:
   the success message shows quickly, without timeout or error page, and the values are kept after a reload.
 
-**T2. Effect on a user** [quick] — as `TEST1`, Account settings > Notifications (`HUMHUB/notification/user`)
+**T2. Effect on a user** [quick] — as `TEST1`, My Settings > Notifications & E-Mails (`HUMHUB/notification/user`)
 - Covers: same as T1.
-- Data: the spaces listed for "new content" notifications match what T1 configured, for the spaces `TEST1` is a member of.
+- Data: with "Notify Users for all Spaces" off, the "From these Spaces" picker of the "Content" category lists what T1
+  configured, for the spaces `TEST1` is a member of.
 
 **T3. New member of a space** — as `ADMIN`, then `TEST1`
 - Covers: adding a member no longer loads the list of all the spaces when "Notify Users for all Spaces" is on.
 - Data: with "Notify Users for all Spaces" on, add `TEST1` to a space `[TEST] Notify`. As `TEST1`, that space is now in
   the "new content" notification spaces. Restore the original settings of T1 at the end.
+
+**T4. Hidden spaces picker** [quick] — as `ADMIN`, then `TEST1`
+- Covers: HumHub 1.20 renders the notification settings as a Vue page; the module hides its "From these Spaces" picker
+  with a stylesheet that depends on the core's markup.
+- Display: in `HUMHUB/notification/admin/defaults`, the "Content" category shows no "From these Spaces" picker, whatever
+  the module settings; the channel switches are still there and work.
+- Display: as `TEST1` in `HUMHUB/notification/user`, the picker is shown when "Notify Users for all Spaces" is off, and
+  hidden when it is on (change it as `ADMIN` in between, then restore it).
+- Display: in the module configuration, ticking "Notify Users for all Spaces" hides the space picker field (label and
+  hint included) at once, unticking shows it again.
 
 ### Cleanup
 

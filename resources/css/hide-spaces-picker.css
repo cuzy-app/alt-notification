@@ -1,0 +1,4 @@
+/* The spaces of the "New Content" notifications are set by the Alternative Notifications module */
+#notification-settings .notification-settings-spaces {
+    display: none;
+}

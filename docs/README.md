@@ -10,8 +10,8 @@ Solves issue https://github.com/humhub/humhub/issues/7043
 
 | Term                | Location                                                                                                                                   |  
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------|  
-| **User Settings**   | "Your Account" → "Notifications" → *"Receive 'New Content' Notifications for the following spaces"*                                        |  
-| **Admin Settings**  | "Admin" → "Settings" → "Notifications" → *"Receive 'New Content' Notifications for the following spaces"*`                                 |  
+| **User Settings**   | "My Settings" → "Notifications & E-Mails" → "Content" → *"From these Spaces"*                                                              |  
+| **Admin Settings**  | "Administration" → "Settings" → "Notifications" → "Content" → *"From these Spaces"*                                                         |  
 | **Module Settings** | `Alternative Notifications` module config → *"Select Spaces for which Users should be notified about new content upon becoming a member."* |  
 
 ### The problem

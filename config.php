@@ -8,7 +8,7 @@
  */
 
 use humhub\modules\altNotification\Events;
-use humhub\modules\notification\widgets\NotificationSettingsForm;
+use humhub\modules\notification\widgets\SettingsPage;
 use humhub\modules\space\models\Membership;
 
 return [
@@ -22,9 +22,9 @@ return [
             'callback' => [Events::class, 'onSpaceMemberAdded'],
         ],
         [
-            'class' => NotificationSettingsForm::class,
-            'event' => NotificationSettingsForm::EVENT_BEFORE_RUN,
-            'callback' => [Events::class, 'onNotificationSettingsFormBeforeRun'],
+            'class' => SettingsPage::class,
+            'event' => SettingsPage::EVENT_BEFORE_RUN,
+            'callback' => [Events::class, 'onNotificationSettingsPageBeforeRun'],
         ],
     ],
 ];

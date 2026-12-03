@@ -9,10 +9,11 @@
 
 namespace humhub\modules\altNotification;
 
-use humhub\modules\notification\widgets\NotificationSettingsForm;
+use humhub\modules\altNotification\assets\HideSpacesPickerAsset;
+use humhub\modules\notification\services\NotificationSpaceService;
+use humhub\modules\notification\widgets\SettingsPage;
 use humhub\modules\space\MemberEvent;
-use Yii;
-use yii\base\Event;
+use yii\base\WidgetEvent;
 
 class Events
 {
@@ -29,24 +30,21 @@ class Events
 
         // If the Space is in **Module Settings**, auto-add it to their **User Settings**.
         if ($module->configuration->isSpaceSelectedForNewContentNotif($space)) {
-            Yii::$app->notification->setSpaceSetting($user, $space, true);
+            (new NotificationSpaceService())->setSpaceSetting($user, $space, true);
         }
     }
 
-    public static function onNotificationSettingsFormBeforeRun(Event $event): void
+    public static function onNotificationSettingsPageBeforeRun(WidgetEvent $event): void
     {
-        /** @var NotificationSettingsForm $form */
-        $form = $event->sender;
+        /** @var SettingsPage $page */
+        $page = $event->sender;
 
-        if ($form->model->user) {
-            $module = Module::getInstance();
-            if (!$module->configuration->notifyForAllSpaces) {
-                // Only hide for admin settings, not for user settings
-                return;
-            }
+        // The users keep their spaces picker, unless all the spaces are selected by the module
+        if ($page->scope === SettingsPage::SCOPE_USER && !Module::getInstance()->configuration->notifyForAllSpaces) {
+            return;
         }
 
-        // Hide the Spaces picker default notification on new content created in the notification settings form, as it is replaced by the module configuration.
-        $form->showSpaces = false;
+        // The spaces picker of the default notification settings is replaced by the module configuration
+        HideSpacesPickerAsset::register($page->view);
     }
 }
