@@ -10,6 +10,7 @@
 namespace tests\codeception\unit\modules\altNotification;
 
 use humhub\modules\altNotification\Events;
+use humhub\modules\altNotification\models\Configuration;
 use humhub\modules\altNotification\Module;
 use humhub\modules\notification\services\NotificationSpaceService;
 use humhub\modules\space\MemberEvent;
@@ -63,6 +64,56 @@ class ConfigurationTest extends HumHubDbTestCase
         // User1 is only a member of Space 4 among the selected spaces
         $this->assertSame(1, (int)Membership::findOne(['space_id' => 4, 'user_id' => 2])->send_notifications);
         $this->assertSame(0, (int)Membership::findOne(['space_id' => 2, 'user_id' => 2])->send_notifications);
+    }
+
+    public function testSavedConfigurationIsLoadedBack(): void
+    {
+        $module = Module::getInstance();
+        $space1 = Space::findOne(['id' => 1]);
+        $space4 = Space::findOne(['id' => 4]);
+
+        // As posted by the configuration form
+        $configuration = $module->getConfiguration();
+        $this->assertTrue($configuration->load(['Configuration' => [
+            'notifyForAllSpaces' => '1',
+            'newContentNotifSpaceGuids' => [$space1->guid, $space4->guid],
+        ]]));
+        $this->assertTrue($configuration->save());
+
+        $loaded = new Configuration(['settingsManager' => $module->settings]);
+        $loaded->loadBySettings();
+        $this->assertTrue($loaded->notifyForAllSpaces);
+        $this->assertSame([$space1->guid, $space4->guid], $loaded->newContentNotifSpaceGuids);
+
+        // The spaces picker posts an empty string when no space is selected
+        $this->assertTrue($configuration->load(['Configuration' => [
+            'notifyForAllSpaces' => '0',
+            'newContentNotifSpaceGuids' => '',
+        ]]));
+        $this->assertTrue($configuration->save());
+
+        $loaded->loadBySettings();
+        $this->assertFalse($loaded->notifyForAllSpaces);
+        $this->assertFalse($loaded->isSpaceSelectedForNewContentNotif($space1));
+        $this->assertFalse($loaded->isSpaceSelectedForNewContentNotif($space4));
+    }
+
+    public function testMemberAddedToASpaceOfTheListGetsTheNotificationSetting(): void
+    {
+        $configuration = Module::getInstance()->getConfiguration();
+        $space2 = Space::findOne(['id' => 2]);
+        $space5 = Space::findOne(['id' => 5]);
+        $user2 = User::findOne(['id' => 3]);
+
+        $configuration->notifyForAllSpaces = false;
+        $configuration->newContentNotifSpaceGuids = [$space2->guid];
+        foreach ([$space2, $space5] as $space) {
+            $space->addMember($user2->id);
+            Events::onSpaceMemberAdded(new MemberEvent(['space' => $space, 'user' => $user2]));
+        }
+
+        $this->assertSame(1, (int)Membership::findOne(['space_id' => 2, 'user_id' => 3])->send_notifications);
+        $this->assertSame(0, (int)Membership::findOne(['space_id' => 5, 'user_id' => 3])->send_notifications);
     }
 
     public function testMemberAddedToASelectedSpaceGetsTheNotificationSetting(): void

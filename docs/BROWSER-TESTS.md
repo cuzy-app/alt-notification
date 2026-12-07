@@ -7,7 +7,7 @@ agent that drives a browser, covering exactly that. Run it on a test instance **
 after an upgrade of a module this one depends on (theme, other modules listed in `module.json`), and before a
 release that changes JS, CSS or views.
 
-Duration: about 10 minutes for the full run; about 4 minutes for the **quick run**, which is made of the tests marked `[quick]` and is enough after a core upgrade.
+Duration: about 6 minutes. The **quick run** is made of the tests marked `[quick]` and is enough after a core upgrade; all the tests are marked, so it is the full run.
 
 ## Running the tests with Claude Code and Claude in Chrome
 
@@ -80,25 +80,24 @@ Before running the tests:
 1. Open `HUMHUB/admin/user/list` and check that you are logged in as an administrator (the page opens). If not,
    stop and ask.
 2. For `ADMIN` and each `TESTn` defined in the parameters, search the email in the list
-   (`HUMHUB/admin/user/list?UserSearch%5BfreeText%5D=<email>`, URL-encode the `@` as `%40`).
-   - Found and enabled: note its ID and username; for `ADMIN`, check it is in the "Administrator" group. Then set
-     a new random strong password (at least 16 characters, letters, digits and symbols) in
-     `HUMHUB/admin/user/edit?id=<ID>` → "Password" tab, save, and note it. Skip this for the account you are
-     currently logged in with.
+   (`HUMHUB/admin/user/list?q=<email>`, URL-encode the `@` as `%40`).
+   - Found and enabled: note its ID and username; for `ADMIN`, check it is in the "Administrator" group.
    - Found but disabled or unapproved: note it and ask before changing it.
    - Not found: create it in `HUMHUB/admin/user/add`:
      - Username: `test-admin` for `ADMIN`, `test-user-<n>` for `TESTn`
      - Email: the account's email
-     - Password: a random strong password (at least 16 characters, letters, digits and symbols) that you note
+     - Password: a random strong password (at least 16 characters, letters, digits and symbols); you do not need
+       it later, so do not note it
      - First name / Last name: `Test` / `Admin`, or `Test` / `User <n>`
      - Group: "Administrator" for `ADMIN`, the default group otherwise
      - Save, then check the user appears in the list as enabled. Note its ID and that **you created it**.
-3. Write down a table of the accounts (role, ID, username, email, created by you yes/no), **without the
-   passwords**: keep them only for yourself during the run. It goes in the report.
+3. Write down a table of the accounts (role, ID, username, email, created by you yes/no), **without any
+   password**. It goes in the report.
 
-To switch account, log out (user menu, top right → "Logout"), then log in with the other account and the
-password you set. Do the tests grouped by account to limit the switches, and log back in as `ADMIN` at the end.
-Do not use the "Impersonate" action: its confirmation is a native browser dialog that needs a human click.
+To act as `TEST1`, stay logged in as `ADMIN` and impersonate it: `HUMHUB/admin/user/list?q=<email>` → the row's
+"⋮" button → "Impersonate", and confirm in the HumHub dialog (an in-page dialog since HumHub 1.20, not a native
+browser one). To come back to `ADMIN`, open the user menu (top right) → "Stop impersonation". No password is needed.
+If the row has no "Impersonate" action (impersonation turned off on the instance), stop and ask. Do the tests grouped by account to limit the switches, and end as `ADMIN`.
 
 Legal pages: you are expressly authorized to accept all legal pages and consents HumHub or the module shows
 (Terms and Conditions, Privacy Policy, cookie banner, "I agree" checkboxes…), for every test account, so they
@@ -148,32 +147,34 @@ do not block the tests.
 
 ### Tests
 
-**T1. Saving the configuration** [quick] — as `ADMIN`, Administration > Modules > Alternative Notifications > Configure
+The Codeception suite already checks what these tests used to check on the server side: the saved values are loaded
+back (also with no space selected), saving updates the members' notification settings by batches, a new member of a
+listed space (or of any space with "Notify Users for all Spaces" on) gets the space's "New Content" notifications, and
+the module's stylesheet is registered on the right notification settings pages. Only what a browser can see is left
+here.
+
+**T1. Configuration page** [quick] — as `ADMIN`, Administration > Modules > Alternative Notifications > Configure
 (`HUMHUB/alt-notification/config`)
-- Covers: saving now updates the users' notification settings by batches instead of user by user.
-- Display: the page opens and every field is displayed correctly, with its hint.
-- Data: note the settings, change the spaces whose new contents notify users (or "Notify Users for all Spaces"), save:
-  the success message shows quickly, without timeout or error page, and the values are kept after a reload.
+- Covers: the HumHub 1.20 content card, the spaces picker, and the script that hides the picker.
+- Display: the page opens in a content card (title and description at the top), every field is displayed correctly
+  with its hint, at 1440 and 390 px and in dark mode; the info box's "From these Spaces" link opens the default
+  notification settings.
+- Behavior: ticking "Notify Users for all Spaces" hides the space picker field (label and hint included) at once,
+  unticking shows it again; it also works with the keyboard (Tab to the checkbox, Space), with a visible focus ring.
+  After a reload, the field is hidden or shown according to the saved checkbox, without flashing.
+- Data: note the settings, add a space to the picker (search, pick it), save: the "Saved" message shows quickly,
+  without timeout or error page, and the picked spaces are still there after a reload. Remove all the spaces with
+  the picker's "×" button and save: no error. Restore the original settings.
 
-**T2. Effect on a user** [quick] — as `TEST1`, My Settings > Notifications & E-Mails (`HUMHUB/notification/user`)
-- Covers: same as T1.
-- Data: with "Notify Users for all Spaces" off, the "From these Spaces" picker of the "Content" category lists what T1
-  configured, for the spaces `TEST1` is a member of.
-
-**T3. New member of a space** — as `ADMIN`, then `TEST1`
-- Covers: adding a member no longer loads the list of all the spaces when "Notify Users for all Spaces" is on.
-- Data: with "Notify Users for all Spaces" on, add `TEST1` to a space `[TEST] Notify`. As `TEST1`, that space is now in
-  the "new content" notification spaces. Restore the original settings of T1 at the end.
-
-**T4. Hidden spaces picker** [quick] — as `ADMIN`, then `TEST1`
+**T2. Hidden spaces picker** [quick] — as `ADMIN`, then `TEST1`
 - Covers: HumHub 1.20 renders the notification settings as a Vue page; the module hides its "From these Spaces" picker
-  with a stylesheet that depends on the core's markup.
-- Display: in `HUMHUB/notification/admin/defaults`, the "Content" category shows no "From these Spaces" picker, whatever
-  the module settings; the channel switches are still there and work.
-- Display: as `TEST1` in `HUMHUB/notification/user`, the picker is shown when "Notify Users for all Spaces" is off, and
-  hidden when it is on (change it as `ADMIN` in between, then restore it).
-- Display: in the module configuration, ticking "Notify Users for all Spaces" hides the space picker field (label and
-  hint included) at once, unticking shows it again.
+  with a stylesheet that depends on the core's markup (`#notification-settings .notification-settings-spaces`).
+- Display: in `HUMHUB/notification/admin/defaults`, expand the "New content in my Spaces" category: it shows no
+  "From these Spaces" picker, whatever the module settings, and no empty gap where it was; the channel checkboxes
+  (Web, E-Mail, Mobile) are still there and work (untick and tick one again, without saving).
+- Display: as `TEST1` in `HUMHUB/notification/user`, expand the same category: the picker is shown, with the spaces
+  `TEST1` is a member of that are selected, when "Notify Users for all Spaces" is off, and hidden when it is on
+  (change it as `ADMIN` in between, then restore it).
 
 ### Cleanup
 
